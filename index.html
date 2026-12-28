@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>EAB 2026</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-1RXgXP-u.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-3XmL8Ug3.css">
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <canvas id="overlay"></canvas>
+    <!-- Everything sits at the two sides, so nothing covers the plate or the strike zone. -->
+    <div class="side" id="left">
+      <header class="panel">
+        <h1>EAB 2026</h1>
+        <p>Unofficial fan game, not connected to the tournament or its organisers.</p>
+      </header>
+      <section class="panel" id="scoreboard">
+        <p id="inning"></p>
+        <div id="scoreline">
+          <p id="score"></p>
+          <div id="bases" role="img" aria-label="Bases empty"><i id="base-third"></i><i id="base-second"></i><i id="base-first"></i></div>
+        </div>
+        <p id="count"></p>
+        <p id="outs"></p>
+        <p id="pitches"></p>
+        <p id="click-error"></p>
+      </section>
+      <section class="panel" id="message" aria-live="polite">
+        <p id="headline">Ready</p>
+        <p id="reason"></p>
+        <p id="release"></p>
+      </section>
+      <p class="panel" id="prompt"></p>
+      <p class="panel" id="players-state" aria-live="polite" hidden></p>
+      <p class="panel" id="paused" hidden>Paused. Click or press Space to carry on.</p>
+    </div>
+    <div class="side" id="right">
+      <aside class="panel" id="status">
+        <p id="chip">Graphics chip: checking</p>
+        <p id="fps">Frames per second: ...</p>
+      </aside>
+      <footer class="panel">
+        <section id="pitching">
+          <p id="pitch"></p>
+          <p id="break"></p>
+          <div id="buttons"></div>
+          <p class="keys">Keys 1 to 5 choose.</p>
+        </section>
+        <section id="batting" hidden>
+          <p class="how">Left click: contact swing (yellow).<br />Right click: power swing (red).</p>
+          <p class="keys" id="level"></p>
+          <p class="keys">Help with aiming</p>
+          <div class="choices stacked">
+            <button type="button" data-help="timing">Timing only</button>
+            <button type="button" data-help="lock">Lock-on</button>
+            <button type="button" data-help="none">No help</button>
+          </div>
+        </section>
+        <label>
+          <span id="speed-label"></span>
+          <input id="speed" type="range" min="25" max="100" step="5" />
+        </label>
+        <p class="keys" id="space">Space pauses.</p>
+        <button type="button" id="back" data-title>Title screen</button>
+        <button type="button" id="close-menu">Carry on</button>
+      </footer>
+    </div>
+    <!-- The phone layout: a menu, and buttons where the thumbs are. -->
+    <button type="button" id="open-menu">Menu</button>
+    <div id="thumbs">
+      <button type="button" id="swing-contact">Contact</button>
+      <button type="button" id="swing-power">Power</button>
+      <button type="button" id="throw">Pitch</button>
+    </div>
+    <!-- Nothing is being played while one of these is up, so they may cover the middle. -->
+    <main class="screen" id="title" hidden>
+      <h2>EAB 2026</h2>
+      <p>Unofficial fan game, not connected to the tournament or its organisers.</p>
+      <p id="situation"></p>
+      <div class="choices">
+        <button type="button" data-start="bat">Bat</button>
+        <button type="button" data-start="pitch">Pitch</button>
+      </div>
+      <p class="level">Batting level</p>
+      <div class="choices small">
+        <button type="button" data-level="easy">Easy</button>
+        <button type="button" data-level="normal">Normal</button>
+      </div>
+    </main>
+    <section class="screen" id="end" hidden>
+      <h2 id="end-headline"></h2>
+      <p id="end-score"></p>
+      <p id="end-reason"></p>
+      <div class="choices">
+        <button type="button" id="again">Play again</button>
+        <button type="button" id="switch">Switch sides</button>
+        <button type="button" data-title>Title screen</button>
+      </div>
+    </section>
+    <div id="turn">
+      <p>Turn your phone sideways</p>
+      <p>EAB 2026 is an unofficial fan game.</p>
+    </div>
+  </body>
+</html>
