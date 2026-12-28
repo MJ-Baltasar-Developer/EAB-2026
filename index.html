@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>EAB 2026</title>
-    <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-D7FpyQQy.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DQOzvYMn.css">
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-By-KrFzk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CJMAYzsO.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -17,7 +17,19 @@
         <h1>EAB 2026</h1>
         <p>Unofficial fan game, not connected to the tournament or its organisers.</p>
       </header>
+      <!-- Laid out like the live broadcast's score box. The words below it say the same to screen readers. -->
       <section class="panel" id="scoreboard">
+        <div id="bug" aria-hidden="true">
+          <div id="bug-teams">
+            <div id="bug-away"><canvas width="180" height="120"></canvas><span></span><b></b></div>
+            <div id="bug-home"><canvas width="180" height="120"></canvas><span></span><b></b></div>
+          </div>
+          <div id="bug-count">
+            <p id="bug-outs"><i></i><i></i></p>
+            <p id="bug-pitch"></p>
+          </div>
+          <div id="bug-diamond"><i id="bug-second"></i><i id="bug-third"></i><i id="bug-first"></i><p id="bug-inning"></p></div>
+        </div>
         <p id="inning"></p>
         <div id="scoreline">
           <p id="score"></p>
@@ -43,77 +55,185 @@
         <p id="chip">Graphics chip: checking</p>
         <p id="fps">Frames per second: ...</p>
       </aside>
-      <footer class="panel">
-        <section id="pitching">
-          <p id="pitch"></p>
-          <p id="break"></p>
-          <div id="buttons"></div>
-          <p class="keys">Keys 1 to 5 choose.</p>
-        </section>
-        <section id="batting" hidden>
-          <p class="how">Left click: contact swing (yellow).<br />Right click: power swing (red).</p>
-          <p class="keys" id="level"></p>
-          <p class="keys">Help with aiming</p>
-          <div class="choices stacked">
-            <button type="button" data-help="timing">Timing only</button>
-            <button type="button" data-help="lock">Lock-on</button>
-            <button type="button" data-help="none">No help</button>
-          </div>
-        </section>
-        <label>
-          <span id="speed-label"></span>
-          <input id="speed" type="range" min="25" max="100" step="5" />
-        </label>
-        <div id="sound">
-          <button type="button" id="mute" aria-pressed="false">Sound on</button>
-          <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" />
+      <!-- Slides in from the side, and the game waits while it is open. -->
+      <footer class="panel" id="dash" aria-label="Dashboard">
+        <header><b>Dashboard</b><button type="button" id="close-menu" aria-label="Carry on"><span>Carry on</span></button></header>
+        <!-- Moved into the settings while they are up. -->
+        <div id="dash-body">
+          <section id="batting" hidden>
+            <h3>Help with aiming</h3>
+            <div class="switch">
+              <button type="button" data-help="timing">Timing only</button>
+              <button type="button" data-help="lock">Lock-on</button>
+              <button type="button" data-help="none">No help</button>
+            </div>
+            <p class="keys" id="level"></p>
+          </section>
+          <section>
+            <h3><label for="speed" id="speed-label"></label></h3>
+            <input id="speed" type="range" min="25" max="100" step="5" />
+          </section>
+          <section>
+            <h3>Sound</h3>
+            <div id="sound">
+              <button type="button" id="mute" aria-pressed="false">Sound on</button>
+              <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" />
+            </div>
+          </section>
         </div>
-        <p class="keys" id="space">Space pauses, M turns the sound off.</p>
+        <section id="keys">
+          <h3>Keys</h3>
+          <dl class="for-bat"><dt>Left click</dt><dd>Contact swing</dd><dt>Right click</dt><dd>Power swing</dd></dl>
+          <dl class="for-pitch"><dt>1 to 5</dt><dd>Choose a pitch</dd><dt>Click</dt><dd>Start, then let go</dd></dl>
+          <dl><dt>Space</dt><dd>Pause</dd><dt>M</dt><dd>Sound off or on</dd><dt>Q</dt><dd>This dashboard</dd></dl>
+        </section>
         <button type="button" id="back" data-title>Title screen</button>
-        <button type="button" id="close-menu">Carry on</button>
       </footer>
     </div>
-    <!-- The phone layout: a menu, and buttons where the thumbs are. -->
-    <button type="button" id="open-menu">Menu</button>
+    <!-- Beside the pitcher, where he can be seen choosing. -->
+    <div id="picker" role="group" aria-label="Pitches" inert><div id="buttons"></div></div>
+    <p id="pitch" aria-live="polite"></p>
+    <!-- Opens the dashboard. On a phone there are also buttons where the thumbs are. -->
+    <button type="button" id="open-menu"><i></i><span>Menu</span></button>
     <div id="thumbs">
       <button type="button" id="swing-contact">Contact</button>
       <button type="button" id="swing-power">Power</button>
       <button type="button" id="throw">Pitch</button>
     </div>
+    <!-- Who is coming to bat, and the sign that this is a replay. -->
+    <div id="lower" hidden><canvas width="90" height="60"></canvas><b id="lower-number"></b><div><strong id="lower-name"></strong><span id="lower-about"></span></div></div>
+    <p id="replay" hidden>Replay</p>
+    <!-- Fielding: a button for each base, laid out as the bases are. -->
+    <div id="bases-pad" hidden>
+      <button type="button" data-base="2">2nd</button>
+      <button type="button" data-base="3">3rd</button>
+      <button type="button" data-base="1">1st</button>
+      <button type="button" data-base="4">Home</button>
+    </div>
     <!-- Nothing is being played while one of these is up, so they may cover the middle. -->
     <main class="screen" id="title" hidden>
-      <h2>EAB 2026</h2>
+      <p class="kicker">Manila 2026</p>
+      <h2>EAB <b>2026</b></h2>
       <p>Unofficial fan game, not connected to the tournament or its organisers.</p>
-      <p id="situation"></p>
+      <nav class="menu">
+        <button type="button" id="continue" hidden></button>
+        <button type="button" id="play-cup"><b>Tournament</b><span>Six teams, one cup</span></button>
+        <button type="button" id="play-full"><b>Full game</b><span>Pick the teams and the lineups</span></button>
+        <div class="quick">
+          <p><b>Final inning</b><span id="situation"></span></p>
+          <button type="button" data-start="bat">Bat</button>
+          <button type="button" data-start="pitch">Pitch</button>
+        </div>
+        <div class="two">
+          <button type="button" id="options-open">Settings</button>
+          <button type="button" id="how">How to play</button>
+        </div>
+      </nav>
+    </main>
+    <!-- Who plays whom. The two men between the panels are in the 3D picture. -->
+    <section class="screen" id="setup" hidden>
+      <p class="kicker" id="setup-title"></p>
+      <div class="sides">
+        <article class="club" id="club-you">
+          <p class="tag">You</p>
+          <canvas width="180" height="120"></canvas>
+          <div class="pick"><button type="button" data-turn="you:-1" aria-label="Previous team">&#9664;</button><select id="your-team" aria-label="Your team"></select><button type="button" data-turn="you:1" aria-label="Next team">&#9654;</button></div>
+          <dl></dl>
+          <p class="star"></p>
+          <button type="button" data-lineup="you">Edit lineup</button>
+        </article>
+        <article class="club" id="club-them">
+          <p class="tag">Computer</p>
+          <canvas width="180" height="120"></canvas>
+          <div class="pick"><button type="button" data-turn="them:-1" aria-label="Previous team">&#9664;</button><select id="their-team" aria-label="Against"></select><button type="button" data-turn="them:1" aria-label="Next team">&#9654;</button></div>
+          <dl></dl>
+          <p class="star"></p>
+          <button type="button" data-lineup="them">Edit lineup</button>
+        </article>
+      </div>
+      <div class="bar">
+        <button type="button" data-title>Back</button>
+        <label>Innings <select id="innings"><option value="9">9</option><option value="6">6</option><option value="3">3</option></select></label>
+        <label id="ground-label">You are <select id="ground"><option value="home">Home: pitch first</option><option value="away">Visitors: bat first</option></select></label>
+        <button type="button" id="go">Play ball</button>
+      </div>
+    </section>
+    <section class="screen" id="lineup" hidden>
+      <p class="kicker" id="lineup-title"></p>
+      <table id="lineup-table">
+        <thead><tr><th></th><th></th><th>Player</th><th>Position</th><th>Contact</th><th>Power</th><th>Pitching</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="small-print">Batting order from top to bottom. Changing a position swaps two men. Pitching only counts for the man who pitches.</p>
       <div class="choices">
-        <button type="button" data-start="bat">Bat</button>
-        <button type="button" data-start="pitch">Pitch</button>
-        <button type="button" id="how">How to play</button>
+        <button type="button" id="lineup-reset">Usual lineup</button>
+        <button type="button" id="lineup-done">Done</button>
       </div>
-      <div class="teams">
-        <label>Your team <select id="your-team"></select></label>
-        <label>Against <select id="their-team"></select></label>
-      </div>
+    </section>
+    <section class="screen" id="options" hidden>
+      <p class="kicker">Settings</p>
       <p class="level">Level</p>
       <div class="choices small">
         <button type="button" data-level="easy">Easy</button>
         <button type="button" data-level="normal">Normal</button>
         <button type="button" data-level="hard">Hard</button>
       </div>
-    </main>
+      <div class="teams">
+        <label>Fielding <select id="fielding"><option value="run">Run and throw</option><option value="throw">Only throw</option><option value="auto">Automatic</option></select></label>
+        <label>Walk-ups and replays <select id="scenes"><option value="on">On</option><option value="off">Off</option></select></label>
+      </div>
+      <div id="options-dash"></div>
+      <div class="choices"><button type="button" id="options-done">Back</button></div>
+    </section>
+    <section class="screen card" id="intro" hidden>
+      <p class="kicker" id="intro-stage"></p>
+      <div class="versus">
+        <figure><canvas id="intro-away" width="180" height="120"></canvas><figcaption id="intro-away-name"></figcaption></figure>
+        <span>VS</span>
+        <figure><canvas id="intro-home" width="180" height="120"></canvas><figcaption id="intro-home-name"></figcaption></figure>
+      </div>
+      <p class="pill" id="intro-when"></p>
+      <p id="intro-side"></p>
+      <div class="choices"><button type="button" id="play-ball">Play ball</button></div>
+    </section>
+    <section class="screen card" id="half" hidden>
+      <p class="kicker" id="half-title"></p>
+      <div class="line-score" id="half-line"></div>
+      <p class="pill" id="half-next"></p>
+      <div class="choices">
+        <button type="button" id="next-half">Play on</button>
+        <button type="button" id="skip-half"></button>
+      </div>
+    </section>
+    <section class="screen card" id="cup" hidden>
+      <p class="kicker">EAB 2026 tournament</p>
+      <h2 id="cup-headline"></h2>
+      <div id="cup-body">
+        <table id="cup-table"><thead><tr><th></th><th>Team</th><th>W</th><th>L</th><th title="Run difference">+/-</th></tr></thead><tbody></tbody></table>
+        <div id="cup-games"></div>
+      </div>
+      <p class="small-print">Unofficial fan game with invented players. The top two play the final, the next two play for third place.</p>
+      <div class="choices">
+        <button type="button" id="cup-next"></button>
+        <button type="button" data-title>Title screen</button>
+        <button type="button" id="cup-again">Start over</button>
+      </div>
+    </section>
     <section class="screen" id="help" hidden>
       <h2>How to play</h2>
-      <p>Behind by a run, the batting team wins if it takes the lead. The pitching team wins with three outs while still ahead.</p>
+      <p>In a full game you bat and pitch by turns. From the 10th inning each side starts with runners on first and second. A lead of 15 after 5 innings, or 10 after 7, ends it.</p>
       <div class="with-mouse">
         <p><b>Batting:</b> put the bat where the ball will cross, and click just before it gets there. Left click for a contact swing, right click for power: harder hits, but a smaller bat.</p>
         <p><b>Pitching:</b> choose a pitch with keys 1 to 5, aim with the mouse and click. Click again when the closing circle meets the ring. Aim for the edges of the box.</p>
-        <p>Space pauses. M turns the sound off.</p>
+        <p><b>Fielding:</b> run the marked man with W A S D or the arrow keys, or hold the mouse button where he should go. He goes by himself if you leave him alone. Throw with keys 1, 2, 3, and 4 for home. You may press early: he throws once he has the ball.</p>
+        <p>Space pauses. M turns the sound off. Q opens the dashboard: aiming help, game speed and sound.</p>
       </div>
       <div class="with-touch">
         <p><b>Batting:</b> tap just before the ball gets to you. Power hits harder, but misses more. With other aiming help, in the menu, drag to move the bat.</p>
         <p><b>Pitching:</b> choose a pitch, drag to aim and press Pitch. Press Release when the closing circle meets the ring. Aim for the edges of the box.</p>
+        <p><b>Fielding:</b> touch where the marked man should run, and press a base to throw there. He goes by himself if you leave him alone.</p>
       </div>
-      <p>Fielding and running are automatic. All players are invented.</p>
+      <p>Runners run by themselves. All players are invented.</p>
       <p class="credits">Character: Quaternius. The motion data used in this project was obtained from mocap.cs.cmu.edu. Built with Three.js. <a href="licences.txt" target="_blank" rel="noopener">Licences</a></p>
       <div class="choices">
         <button type="button" id="helped">Back</button>
@@ -122,16 +242,18 @@
     <section class="screen" id="end" hidden>
       <h2 id="end-headline"></h2>
       <p id="end-score"></p>
+      <div class="line-score" id="end-line"></div>
       <p id="end-reason"></p>
       <div class="choices">
         <button type="button" id="again">Play again</button>
         <button type="button" id="switch">Switch sides</button>
+        <button type="button" id="to-cup">Tournament table</button>
         <button type="button" data-title>Title screen</button>
       </div>
     </section>
     <div id="turn">
       <p>Turn your phone sideways</p>
       <p>EAB 2026 is an unofficial fan game.</p>
-    </div>
+    </div>
   </body>
 </html>
