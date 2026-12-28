@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>EAB 2026</title>
     <link rel="icon" href="data:," />
-    <script type="module" crossorigin src="./assets/index-1RXgXP-u.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-3XmL8Ug3.css">
+    <script type="module" crossorigin src="./assets/index-D7FpyQQy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DQOzvYMn.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -25,6 +25,7 @@
         </div>
         <p id="count"></p>
         <p id="outs"></p>
+        <p id="matchup"></p>
         <p id="pitches"></p>
         <p id="click-error"></p>
       </section>
@@ -63,7 +64,11 @@
           <span id="speed-label"></span>
           <input id="speed" type="range" min="25" max="100" step="5" />
         </label>
-        <p class="keys" id="space">Space pauses.</p>
+        <div id="sound">
+          <button type="button" id="mute" aria-pressed="false">Sound on</button>
+          <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume" />
+        </div>
+        <p class="keys" id="space">Space pauses, M turns the sound off.</p>
         <button type="button" id="back" data-title>Title screen</button>
         <button type="button" id="close-menu">Carry on</button>
       </footer>
@@ -83,13 +88,37 @@
       <div class="choices">
         <button type="button" data-start="bat">Bat</button>
         <button type="button" data-start="pitch">Pitch</button>
+        <button type="button" id="how">How to play</button>
       </div>
-      <p class="level">Batting level</p>
+      <div class="teams">
+        <label>Your team <select id="your-team"></select></label>
+        <label>Against <select id="their-team"></select></label>
+      </div>
+      <p class="level">Level</p>
       <div class="choices small">
         <button type="button" data-level="easy">Easy</button>
         <button type="button" data-level="normal">Normal</button>
+        <button type="button" data-level="hard">Hard</button>
       </div>
     </main>
+    <section class="screen" id="help" hidden>
+      <h2>How to play</h2>
+      <p>Behind by a run, the batting team wins if it takes the lead. The pitching team wins with three outs while still ahead.</p>
+      <div class="with-mouse">
+        <p><b>Batting:</b> put the bat where the ball will cross, and click just before it gets there. Left click for a contact swing, right click for power: harder hits, but a smaller bat.</p>
+        <p><b>Pitching:</b> choose a pitch with keys 1 to 5, aim with the mouse and click. Click again when the closing circle meets the ring. Aim for the edges of the box.</p>
+        <p>Space pauses. M turns the sound off.</p>
+      </div>
+      <div class="with-touch">
+        <p><b>Batting:</b> tap just before the ball gets to you. Power hits harder, but misses more. With other aiming help, in the menu, drag to move the bat.</p>
+        <p><b>Pitching:</b> choose a pitch, drag to aim and press Pitch. Press Release when the closing circle meets the ring. Aim for the edges of the box.</p>
+      </div>
+      <p>Fielding and running are automatic. All players are invented.</p>
+      <p class="credits">Character: Quaternius. The motion data used in this project was obtained from mocap.cs.cmu.edu. Built with Three.js. <a href="licences.txt" target="_blank" rel="noopener">Licences</a></p>
+      <div class="choices">
+        <button type="button" id="helped">Back</button>
+      </div>
+    </section>
     <section class="screen" id="end" hidden>
       <h2 id="end-headline"></h2>
       <p id="end-score"></p>
